@@ -1,4 +1,4 @@
-[![Java CI](https://github.com/AgentStart1/jlayer/actions/workflows/test.yml/badge.svg)](https://github.com/AgentStart1/jlayer/actions/workflows/test.yml)
+[![Java CI](https://github.com/storytellerF/jlayer/actions/workflows/test.yml/badge.svg)](https://github.com/storytellerF/jlayer/actions/workflows/test.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.storytellerf/jlayer)](https://central.sonatype.com/artifact/io.github.storytellerf/jlayer)
 
 # JLayer
@@ -8,7 +8,7 @@ JLayer 是用于解码、播放和转换 MPEG 音频的纯 Java 库：
 - MPEG 1、2 和 2.5
 - Layer I、II 和 III（MP3）
 - VBRI 和 Xing VBR 头
-- 通过解码器 API 访问 ID3v2 帧
+- 通过解码器 API 读取原始 ID3v2 标签
 - 本地文件与 URL 流式播放
 
 JLayer 使用 Java Sound API 播放音频，没有生产依赖。
@@ -20,7 +20,7 @@ JLayer 使用 Java Sound API 播放音频，没有生产依赖。
 
 ## 安装
 
-JLayer 已发布到 [Maven Central](https://central.sonatype.com/artifact/io.github.storytellerf/jlayer)。
+JLayer 已发布到 [Maven Central](https://central.sonatype.com/artifact/io.github.storytellerf/jlayer)。示例使用已发布的 `0.0.1-alpha2`。
 
 ### Maven
 
@@ -28,14 +28,16 @@ JLayer 已发布到 [Maven Central](https://central.sonatype.com/artifact/io.git
 <dependency>
     <groupId>io.github.storytellerf</groupId>
     <artifactId>jlayer</artifactId>
-    <version>${jlayer.version}</version>
+    <version>0.0.1-alpha2</version>
 </dependency>
 ```
 
 ### Gradle
 
+在项目的依赖仓库中启用 `mavenCentral()` 后添加依赖。
+
 ```kotlin
-implementation("io.github.storytellerf:jlayer:${jlayerVersion}")
+implementation("io.github.storytellerf:jlayer:0.0.1-alpha2")
 ```
 
 ## 使用
@@ -47,7 +49,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import javazoom.jl.decoder.JavaLayerException;
 import javazoom.jl.player.Player;
 
 public final class PlayMp3 {
@@ -61,9 +62,11 @@ public final class PlayMp3 {
 
         try (InputStream input = Files.newInputStream(Path.of(args[0]))) {
             Player player = new Player(input);
-            player.play();
-        } catch (JavaLayerException exception) {
-            throw new RuntimeException("Unable to play MP3", exception);
+            try {
+                player.play();
+            } finally {
+                player.close();
+            }
         }
     }
 }
@@ -73,7 +76,7 @@ public final class PlayMp3 {
 
 ### 将 MP3 转换为 WAV
 
-命令行转换器由 `javazoom.jl.converter.jlc` 提供：
+运行命令行示例前，从 Maven Central 下载库 JAR，并将示例中的 `jlayer.jar` 替换为实际路径。命令行转换器由 `javazoom.jl.converter.jlc` 提供。
 
 ```bash
 java -cp jlayer.jar javazoom.jl.converter.jlc -p output.wav input.mp3
@@ -106,16 +109,12 @@ java -cp jlayer.jar javazoom.jl.player.advanced.jlap input.mp3
 
 ## 从源码构建
 
-```bash
-./gradlew build
-```
-
-项目使用 Gradle 构建，目标版本为 Java 17。生成的库 JAR 位于 `build/libs/`。
+构建、测试和发布步骤见[开发指南](DEVELOPMENT.md)。
 
 ## 许可证
 
-JLayer 按 [GNU Lesser General Public License v3.0](LICENSE.txt) 分发。
+仓库随附的许可证文本见 [LICENSE.txt](LICENSE.txt)。
 
 ## 历史
 
-JLayer 源于 JavaZOOM 的 JavaLayer 项目（1999–2008）。历史变更记录见 [CHANGES.txt](CHANGES.txt)，背景信息见[原项目主页](https://web.archive.org/web/20210108055829/http://www.javazoom.net/javalayer/javalayer.html)。
+此仓库派生自 [umjammer/jlayer](https://github.com/umjammer/jlayer)，可追溯到 JavaZOOM 的 JavaLayer 项目（1999–2008）。历史变更记录见 [CHANGES.txt](CHANGES.txt)，背景信息见[原项目主页](https://web.archive.org/web/20210108055829/http://www.javazoom.net/javalayer/javalayer.html)。
